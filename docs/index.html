@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#2b1030;--rose:#e0436b;--deep:#a81f4a;--blush:#ffd9df;--paper:#fffaf3;--ink:#4a2433}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--blush);font:500 1.3rem/1.6 "Cormorant Garamond",Georgia,serif;text-align:center;overflow-x:hidden}
+body.locked{overflow:hidden}
+.screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:2rem}
+h1{font-size:clamp(3rem,15vw,6rem);line-height:1.1}
+#garden{height:320vh}
+#space{height:320vh}
+#sky{width:min(100vw,560px,100svh);aspect-ratio:1}
+.stage:has(#sky){background:radial-gradient(closest-side,#05060f 70%,transparent)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center}
+.stage svg{width:min(95vw,520px);max-height:90%}
+#moon-section{flex-direction:row;gap:5vw}
+.moon{position:relative;width:min(44vw,260px);flex:none}
+.moon canvas{width:100%;display:block;border-radius:50%;box-shadow:0 0 40px #dfe6ff66}
+.moon svg{position:absolute;width:62%;left:19%;top:-13%;transform:rotate(-6deg)}
+#moon-section h2{font-size:clamp(2.8rem,13vw,5.5rem);line-height:1.1;font-style:italic}
+#intro{position:fixed;inset:0;z-index:20;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:2rem;transition:opacity 1s,visibility 1s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro p{font-size:clamp(2rem,9vw,3rem);line-height:1.3;font-style:italic}
+.bars{display:flex;gap:7px;height:70px;align-items:flex-end}
+.bars i{width:9px;height:100%;background:var(--rose);border-radius:5px;transform-origin:bottom;animation:beat .9s ease-in-out infinite alternate}
+.bars i:nth-child(2n){animation-delay:-.6s}
+.bars i:nth-child(3n){animation-delay:-.3s;animation-duration:.7s}
+@keyframes beat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#intro small{font-size:1.1rem;opacity:.8}
+.heart{position:fixed;top:-2em;z-index:15;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--drift),115vh) rotate(var(--spin))}}
+.framed{position:relative;width:min(88vw,440px);aspect-ratio:4/5;flex:none;margin:1rem 0}
+.framed img{position:absolute;inset:6%;width:88%;height:88%;object-fit:cover;border-radius:6px}
+.framed span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.6rem,8vw,2.2rem);line-height:1}
+.sorry{position:fixed;top:100%;z-index:-1;pointer-events:none;white-space:nowrap;font-style:italic;color:var(--rose);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(calc(-100vh - 150px))}}
+#ring-section{height:260vh}
+#hand{width:min(80vw,360px)}
+.spark{opacity:0;transition:opacity .4s}
+#hand.on .spark{opacity:1}
+.env{position:relative;width:min(85vw,360px);aspect-ratio:3/2;border:0;background:var(--deep);cursor:pointer;perspective:800px;margin-top:4rem}
+.env span{position:absolute;inset:0}
+.paper{inset:8% 7%!important;background:var(--paper);transition:transform .7s .6s;z-index:1}
+.front{background:var(--rose);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
+.flap{background:#c9315a;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .6s,z-index 0s .3s;z-index:4}
+.seal{inset:42% 0 auto!important;z-index:5;font-size:2.6rem;transition:opacity .3s}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .paper{transform:translateY(-55%)}
+.open .seal{opacity:0}
+.overlay{position:fixed;inset:0;z-index:10;display:none;overflow-y:auto}
+.overlay.show{display:block}
+#lock{background:#1a081ecc;padding:18vh 1.5rem}
+#lock form{background:var(--paper);color:var(--ink);max-width:340px;margin:auto;padding:2rem 1.5rem;border-radius:12px;display:grid;gap:1rem}
+input,.btn{font:inherit;padding:.6rem 1rem;border-radius:8px;border:2px solid var(--rose);width:100%;text-align:center}
+.btn{background:var(--deep);border-color:var(--deep);color:#fff;cursor:pointer}
+#err{color:var(--deep);min-height:1.6em}
+#letter{background:var(--night);padding:max(1rem,env(safe-area-inset-top)) .8rem 2rem}
+.sheet{background:var(--paper);color:var(--ink);max-width:620px;margin:auto;padding:2.5rem 1.4rem;border-radius:6px;text-align:left}
+.show .sheet{animation:unroll 1.4s ease both}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.sheet p{margin-bottom:1.2rem}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1.8rem 0}
+.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}
+.love{text-align:center;font-style:italic;font-size:clamp(2.6rem,12vw,4rem);line-height:1.2;color:var(--deep);margin:2rem 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p>Playing tum se hi for my tum se hi</p>
+  <small>Screen e tap kor 🎵</small>
+</div>
+
+<header class="screen">
+  <h1>I'm sorry ❤️</h1>
+  <p>Aste aste niche scroll kor.</p>
+</header>
+
+<section id="garden">
+  <div class="stage">
+    <svg viewBox="-150 -150 300 390" role="img" aria-label="A flower blooming">
+      <path d="M0 0Q-18 110 0 240" fill="none" stroke="#5f9e6e" stroke-width="8"/>
+      <path d="M-7 130Q-75 75-105 120Q-60 165-7 130ZM-8 170Q55 115 95 150Q50 205-8 170Z" fill="#5f9e6e"/>
+      <g id="flower"></g>
+    </svg>
+  </div>
+</section>
+
+<section id="space">
+  <div class="stage">
+    <canvas id="sky" width="720" height="720" role="img" aria-label="The Earth, Me, orbiting the Sun, Her"></canvas>
+  </div>
+</section>
+
+<section class="screen" id="moon-section">
+  <div class="moon">
+    <canvas id="moon" role="img" aria-label="A moon wearing a bow"></canvas>
+    <svg viewBox="0 0 120 70" aria-hidden="true">
+      <g fill="#e0436b" stroke="#a81f4a" stroke-width="2" stroke-linejoin="round">
+        <path d="M55 32L42 66L52 61L58 68L64 36ZM65 32L78 66L68 61L62 68L56 36Z"/>
+        <path d="M60 30C40 2 8 4 10 28S42 52 60 34ZM60 30C80 2 112 4 110 28S78 52 60 34Z"/>
+        <rect x="50" y="21" width="20" height="21" rx="7"/>
+      </g>
+    </svg>
+  </div>
+  <h2>Tum se hi</h2>
+</section>
+
+<section id="ring-section">
+  <div class="stage">
+  <svg id="hand" viewBox="0 -90 300 490" role="img" aria-label="A silver heart ring sliding onto a woman's ring finger">
+    <defs>
+      <linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f6cdb4"/><stop offset="1" stop-color="#d9997c"/></linearGradient>
+      <linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="103" y1="135" x2="142" y2="175"><stop stop-color="#8d96a3"/><stop offset=".4" stop-color="#fff"/><stop offset=".65" stop-color="#aab2bd"/><stop offset="1" stop-color="#eef1f5"/></linearGradient>
+    </defs>
+    <path class="band" d="M103 150Q122 138 142 150" fill="none" stroke="url(#silver)" stroke-width="5"/>
+    <path fill="url(#skin)" stroke="#b9775d" stroke-width="1.5" d="M108 400C108 355 100 330 85 300C68 265 66 235 65 205L63 138C63 114 96 112 98 137L102 190Q103 198 104 188L106 83C107 57 138 57 139 83L142 182Q144 192 146 182L147 64C148 38 182 38 184 64L187 184Q188 193 190 184L192 89C193 63 225 64 226 90L224 205C224 232 232 225 250 188C264 154 293 163 287 190C276 240 252 298 222 330C210 345 204 370 204 400Z"/>
+    <g fill="#c9315a"><ellipse cx="80" cy="134" rx="10" ry="16"/><ellipse cx="122" cy="80" rx="11" ry="17"/><ellipse cx="165" cy="62" rx="11" ry="18"/><ellipse cx="209" cy="86" rx="11" ry="17"/><ellipse cx="271" cy="180" rx="9" ry="15" transform="rotate(28 271 180)"/></g>
+    <path d="M109 122q13 4 27 0M151 114q14 4 29 0M195 130q13 4 26 0M70 170q11 4 24 0" fill="none" stroke="#b9775d" opacity=".5"/>
+    <g class="band">
+      <path d="M103 150Q122 164 142 150" fill="none" stroke="url(#silver)" stroke-width="6"/>
+      <path d="M122 172C108 163 105 156 108 150C112 144 119 145 122 151C125 145 132 144 136 150C139 156 136 163 122 172Z" fill="url(#silver)" stroke="#7d8694" stroke-width="1.2"/>
+    </g>
+    <path class="spark" d="M138 134l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff"/>
+  </svg>
+  </div>
+</section>
+
+<section class="screen">
+  <div class="framed"><img data-n="5" alt="A photo of us"></div>
+  <p>Tor jonno ekta jinis.</p>
+  <button class="env" id="env" aria-label="Open the envelope">
+    <span class="paper"></span><span class="front"></span><span class="flap"></span><span class="seal">❤️</span>
+  </button>
+  <p>Tap to open</p>
+</section>
+
+<div class="overlay" id="lock">
+  <form id="form">
+    <label for="pw">Enter the password</label>
+    <input id="pw" type="password" autocomplete="off" autocapitalize="none">
+    <div id="err" aria-live="polite"></div>
+    <button class="btn">Open my letter</button>
+  </form>
+</div>
+
+<div class="overlay" id="letter">
+  <article class="sheet">
+    <p>Amar love,</p>
+    <p>I'm sorry sokale rege jawar jonno ☹️.</p>
+    <p>Tor du gal bhora hasi dekhte ichha korche 😄.</p>
+    <div class="pics">
+      <img data-n="1" alt="Us, photo 1"><img data-n="2" alt="Us, photo 2">
+      <img data-n="3" alt="Us, photo 3"><img data-n="4" alt="Us, photo 4">
+    </div>
+    <div class="love">I love you, baby</div>
+    <button class="btn" id="close">Close letter</button>
+  </article>
+</div>
+
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+const PASSWORD = "Universe";
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".pics img, .framed img").forEach(img => {
+  const types = ["jpg","jpeg","png","webp","JPG","JPEG","PNG"];
+  let i = 0;
+  const load = () => img.src = `pic-${img.dataset.n}.${types[i]}`;
+  img.onerror = () => { if (++i < types.length) load(); };
+  load();
+});
+
+const edge = [];
+for (let k = 0; k < 9; k++) edge.push([4 + k*11.5, 3], [4 + k*11.5, 97]);
+for (let k = 1; k < 11; k++) edge.push([4, 3 + k*94/11], [96, 3 + k*94/11]);
+edge.forEach(([x,y], i) => {
+  const f = document.createElement("span");
+  f.textContent = ["🌸","🌺","🌷"][i % 3];
+  f.setAttribute("aria-hidden", "true");
+  f.style.cssText = `left:${x}%;top:${y}%`;
+  document.querySelector(".framed").appendChild(f);
+});
+
+const rings = [[10,135,"#e0436b"],[8,105,"#ee6a8b"],[7,76,"#f793a9"],[5,48,"#ffc2cd"]];
+const petals = [];
+rings.forEach(([count,len,color], r) => {
+  for (let i = 0; i < count; i++) {
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",`M0 0C${-len*.5} ${-len*.3} ${-len*.4} ${-len} 0 ${-len}C${len*.4} ${-len} ${len*.5} ${-len*.3} 0 0Z`);
+    p.setAttribute("fill",color);
+    p.setAttribute("stroke","#a81f4a");
+    $("flower").appendChild(p);
+    let angle = (i + (r % 2) / 2) * 360 / count;
+    if (angle > 180) angle -= 360;
+    petals.push({p, angle, r});
+  }
+});
+
+function progress(id) {
+  const box = $(id).getBoundingClientRect();
+  return Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+}
+
+const sky = $("sky").getContext("2d");
+sky.scale(2, 2);
+const hash = (x,y,z) => { const n = Math.sin(x*127.1 + y*311.7 + z*74.7) * 43758.5453; return n - Math.floor(n); };
+const mix = (a,b,t) => a + (b-a)*t;
+const clamp = v => Math.min(1, Math.max(0, v));
+function noise(x,y,z) {
+  const X=Math.floor(x), Y=Math.floor(y), Z=Math.floor(z);
+  const s = v => v*v*(3-2*v), u=s(x-X), v=s(y-Y), w=s(z-Z);
+  const layer = k => mix(mix(hash(X,Y,k),hash(X+1,Y,k),u), mix(hash(X,Y+1,k),hash(X+1,Y+1,k),u), v);
+  return mix(layer(Z), layer(Z+1), w);
+}
+const fbm = (x,y,z) => noise(x,y,z)*.5 + noise(x*2,y*2,z*2)*.27 + noise(x*4,y*4,z*4)*.15 + noise(x*8,y*8,z*8)*.08;
+
+function sphere(size, shade, canvas = document.createElement("canvas")) {
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext("2d"), img = g.createImageData(size, size), r = size/2;
+  for (let j=0; j<size; j++) for (let i=0; i<size; i++) {
+    const x=(i+.5-r)/r, y=(j+.5-r)/r, d=x*x+y*y;
+    if (d > 1) continue;
+    const c = shade(x, y, Math.sqrt(1-d));
+    img.data.set([c[0], c[1], c[2], 255*clamp((1-Math.sqrt(d))*r)], (j*size+i)*4);
+  }
+  g.putImageData(img, 0, 0);
+  return canvas;
+}
+
+const sun = sphere(180, (x,y,z) => {
+  const grain = fbm(x*11, y*11, z*11), limb = .45 + .55*z;
+  return [255*(.85+.15*limb), (120 + 150*grain)*limb, (10 + 110*grain*grain)*limb*z];
+});
+const earthCanvas = document.createElement("canvas");
+const stars = Array.from({length:130}, (_,i) => [hash(i,1,0)*360, hash(i,2,0)*360, hash(i,3,0)]);
+
+function earth(light, spin) {
+  return sphere(76, (x,y,z) => {
+    const px = x*Math.cos(spin) + z*Math.sin(spin), pz = z*Math.cos(spin) - x*Math.sin(spin);
+    const land = fbm(px*2.2+7, y*2.2, pz*2.2);
+    let c = land > .53 ? [60+200*(land-.53), 105, 55] : [12, 45+60*land, 105+80*land];
+    if (Math.abs(y) > .86) c = [225,235,240];
+    const cloud = clamp((fbm(px*3+20, y*6, pz*3) - .5) * 4);
+    const day = clamp((x*light[0] + y*light[1] + z*light[2])*1.3 + .08);
+    const rim = (1-z)*(1-z)*150*day;
+    return c.map((v,k) => mix(v, 245, cloud)*(.06 + .94*day) + rim*[.3,.6,1][k]);
+  }, earthCanvas);
+}
+
+const craters = Array.from({length:60}, (_,i) => [hash(i,5,0)*2-1, hash(i,6,0)*2-1, .03 + .13*hash(i,7,0)**3]);
+sphere(520, (x,y,z) => {
+  let v = 185 + 70*(fbm(x*9,y*9,z*9)-.5);
+  v -= 130*clamp((fbm(x*2+3,y*2,z*2)-.48)*4)*.5;
+  craters.forEach(([cx,cy,r]) => {
+    const d = Math.hypot(x-cx, y-cy)/r;
+    if (d < 1.25) v += d < .85 ? -22 + 25*((x-cx)+(y-cy))/r : 24;
+  });
+  const light = .3 + .7*clamp(-x*.4 - y*.3 + z*.87);
+  return [v*light, v*light, v*light*.96];
+}, $("moon"));
+
+function orbit() {
+  const p = progress("space"), a = p*Math.PI*4 + Math.PI/2;
+  const R = 130, tilt = .42;
+  const pos = [R*Math.cos(a), R*Math.sin(a)*Math.sin(tilt), R*Math.sin(a)*Math.cos(tilt)];
+  const light = pos.map(v => -v/R);
+  const x = 180+pos[0], y = 180+pos[1], size = 36 * (1 + pos[2]/600);
+
+  sky.clearRect(0,0,360,360);
+  stars.forEach(([sx,sy,b]) => { sky.fillStyle = `rgba(255,255,255,${.15+.7*b})`; sky.fillRect(sx,sy,b*1.4,b*1.4); });
+  sky.strokeStyle = "rgba(255,255,255,.18)";
+  sky.beginPath(); sky.ellipse(180,180,R,R*Math.sin(tilt),0,0,7); sky.stroke();
+
+  const drawSun = () => {
+    const glow = sky.createRadialGradient(180,180,30,180,180,110);
+    glow.addColorStop(0,"rgba(255,190,80,.85)");
+    glow.addColorStop(.3,"rgba(255,120,30,.25)");
+    glow.addColorStop(1,"rgba(255,100,20,0)");
+    sky.fillStyle = glow; sky.fillRect(0,0,360,360);
+    sky.drawImage(sun,135,135,90,90);
+  };
+  const drawEarth = () => sky.drawImage(earth(light, p*30), x-size/2, y-size/2, size, size);
+  (pos[2] < 0 ? [drawEarth,drawSun] : [drawSun,drawEarth]).forEach(draw => draw());
+
+  sky.font = '500 22px "Cormorant Garamond", serif';
+  sky.fillStyle = "#fff"; sky.textAlign = "center";
+  sky.shadowColor = "#000"; sky.shadowBlur = 6;
+  sky.fillText("Her ❤️", 180, 116);
+  sky.fillText("Me", x, y+size/2+20);
+  sky.shadowBlur = 0;
+}
+
+function bloom() {
+  const t = progress("garden");
+  petals.forEach(({p,angle,r}) => {
+    const o = Math.min(1, Math.max(0, t * 1.6 - r * .2));
+    p.setAttribute("transform",`rotate(${angle * (.08 + .92 * o)}) scale(${.4 + .6 * o})`);
+  });
+}
+["scroll","resize"].forEach(type =>
+  addEventListener(type, () => { bloom(); orbit(); }, {passive:true}));
+bloom();
+orbit();
+
+for (let i = 0; i < 18; i++) {
+  const w = document.createElement("span"), time = 9 + Math.random()*9;
+  w.className = "sorry";
+  w.textContent = "Sorry";
+  w.setAttribute("aria-hidden", "true");
+  w.style.cssText = `left:${Math.random()*85}vw;font-size:${1 + Math.random()*1.6}rem;opacity:${.25 + Math.random()*.35};animation-duration:${time}s;animation-delay:${-Math.random()*time}s`;
+  document.body.appendChild(w);
+}
+
+function wear() {
+  const t = Math.min(1, progress("ring-section") / .85);
+  document.querySelectorAll(".band").forEach(b => b.setAttribute("transform", `translate(0 ${-200 * (1 - t)})`));
+  $("hand").classList.toggle("on", t === 1);
+}
+["scroll","resize"].forEach(type => addEventListener(type, wear, {passive:true}));
+wear();
+
+let timer;
+function dropHearts() {
+  for (let i = 0; i < 60; i++) {
+    const h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = ["❤️","💕","💖"][i % 3];
+    h.style.cssText = `left:${Math.random()*95}vw;font-size:${1 + Math.random()*1.4}rem;animation-duration:${3 + Math.random()*3}s;animation-delay:${Math.random()*3}s;--drift:${Math.random()*80 - 40}px;--spin:${Math.random()*120 - 60}deg`;
+    h.onanimationend = () => h.remove();
+    document.body.appendChild(h);
+  }
+}
+$("env").onclick = () => {
+  $("env").classList.add("open");
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    $("lock").classList.add("show");
+    document.body.classList.add("locked");
+  }, 1400);
+};
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if ($("pw").value.trim().toLowerCase() !== PASSWORD.toLowerCase()) {
+    $("err").textContent = "That's not it. Try again.";
+    return;
+  }
+  $("song").play().catch(() => {});
+  $("pw").blur();
+  $("lock").classList.remove("show");
+  $("letter").classList.add("show");
+  $("letter").scrollTop = 0;
+  dropHearts();
+};
+
+$("close").onclick = () => {
+  $("song").pause();
+  document.querySelectorAll(".heart").forEach(h => h.remove());
+  $("letter").classList.remove("show");
+  $("env").classList.remove("open");
+  document.body.classList.remove("locked");
+  $("pw").value = $("err").textContent = "";
+};
+
+document.body.classList.add("locked");
+const events = ["touchend","pointerup","click","keydown"];
+function openPage() {
+  events.forEach(type => removeEventListener(type, startSong));
+  $("intro").classList.add("gone");
+  document.body.classList.remove("locked");
+}
+function startSong() {
+  $("song").play().then(openPage).catch(error => {
+    if (error.name === "NotSupportedError") openPage();
+  });
+}
+events.forEach(type => addEventListener(type, startSong));
+</script>
+</body>
+</html>
